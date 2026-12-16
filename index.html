@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLORIA - IA | Floristería Inteligente</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: '#F9F9F6',
+                        forest: {
+                            DEFAULT: '#183A27',
+                            dark: '#0F2619',
+                            light: '#245238'
+                        },
+                        sage: {
+                            DEFAULT: '#4B7F5A',
+                            light: '#E7F0EA',
+                            medium: '#8BB396'
+                        },
+                        cyanai: {
+                            DEFAULT: '#16A5C7',
+                            light: '#E0F6FB',
+                            dark: '#0E7C96'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif']
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 35px -10px rgba(24, 58, 39, 0.08)',
+                        'glow': '0 0 18px rgba(22, 165, 199, 0.4)'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #F9F9F6;
+            color: #183A27;
+        }
+        .ai-pulse {
+            animation: pulseGlow 2.4s infinite ease-in-out;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 3px rgba(22, 165, 199, 0.45)); }
+            50% { filter: drop-shadow(0 0 10px rgba(22, 165, 199, 0.95)); }
+        }
+        .flower-enter {
+            animation: flowerPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .bouquet-flower-node {
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        @keyframes flowerPop {
+            0% { scale: 0.35; opacity: 0; }
+            100% { scale: 1; opacity: 1; }
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F9F9F6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C4D6CA;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4B7F5A;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyanai/20 selection:text-forest">
+
+    <!-- Contenedor de Notificaciones Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+    <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-forest/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo Oficial FLORIA - IA -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-12 h-12 rounded-2xl bg-white shadow-xs border border-forest/10 flex items-center justify-center p-1.5 transition-transform group-hover:scale-105">
+                        <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Hojas -->
+                            <path d="M50 48 C50 32, 34 22, 24 26 C26 38, 38 46, 50 48 Z" fill="#4B7F5A" stroke="#183A27" stroke-width="3.5" stroke-linejoin="round"/>
+                            <path d="M50 42 C50 24, 68 14, 78 18 C76 32, 62 40, 50 42 Z" fill="#4B7F5A" stroke="#183A27" stroke-width="3.5" stroke-linejoin="round"/>
+                            <path d="M50 32 C42 20, 46 8, 53 6 C59 14, 57 24, 50 32 Z" fill="#8BB396" stroke="#183A27" stroke-width="3.5" stroke-linejoin="round"/>
+                            <!-- Tallo -->
+                            <path d="M50 32 L50 54" stroke="#183A27" stroke-width="4" stroke-linecap="round"/>
+                            <!-- Maceta -->
+                            <rect x="28" y="54" width="44" height="8" rx="3" fill="#FFFFFF" stroke="#183A27" stroke-width="4" stroke-linejoin="round"/>
+                            <path d="M32 62 L37 88 C37.5 90.5 39.5 92 42 92 H58 C60.5 92 62.5 90.5 63 88 L68 62" fill="#FFFFFF" stroke="#183A27" stroke-width="4" stroke-linejoin="round"/>
+                            <!-- Circuito IA interior -->
+                            <path d="M45 54 V70 L39 76" stroke="#183A27" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="38" cy="78" r="3" fill="#FFFFFF" stroke="#183A27" stroke-width="2.5"/>
+                            <path d="M55 92 V78 L61 72" stroke="#16A5C7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="ai-pulse"/>
+                            <circle cx="62" cy="70" r="3.5" fill="#16A5C7"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-bold text-xl tracking-wider text-forest">FLORIA</span>
+                            <span class="text-forest font-light">-</span>
+                            <span class="font-bold text-xl tracking-wider text-cyanai">IA</span>
+                        </div>
+                        <span class="text-[10px] font-bold tracking-[0.22em] text-sage uppercase">Floristería Inteligente</span>
+                    </div>
+                </a>
+
+                <!-- Enlaces Navegación -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-forest/80">
+                    <a href="#personalizador" class="hover:text-forest transition-colors flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-cyanai"></i> Personalizador de Ramos
+                    </a>
+                    <a href="#macetas-ia" class="hover:text-forest transition-colors">Macetas con IA</a>
+                    <a href="#tecnologia" class="hover:text-forest transition-colors">Tecnología Botánica</a>
+                </nav>
+
+                <!-- Botón Cesta -->
+                <button id="open-cart-btn" type="button" class="relative flex items-center gap-2.5 bg-forest hover:bg-forest-light text-white px-4 py-2.5 rounded-full text-sm font-semibold transition-all shadow-xs hover:shadow cursor-pointer">
+                    <i data-lucide="shopping-bag" class="w-4 h-4 text-cyanai"></i>
+                    <span class="hidden sm:inline">Cesta</span>
+                    <span id="cart-badge" class="bg-cyanai text-forest-dark font-bold text-xs w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="relative overflow-hidden pt-10 pb-14 lg:pt-16 lg:pb-20 border-b border-forest/10">
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-sage-light rounded-full blur-3xl opacity-60 pointer-events-none"></div>
+        <div class="absolute top-32 -left-24 w-72 h-72 bg-cyanai-light rounded-full blur-3xl opacity-60 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-cyanai/30 text-xs font-bold text-forest shadow-2xs mb-6">
+                <span class="w-2 h-2 rounded-full bg-cyanai animate-ping"></span>
+                <span>Botánica Viva + Inteligencia Artificial</span>
+            </div>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-forest leading-[1.12] mb-6 max-w-4xl mx-auto">
+                Diseña tu ramo floral con <span class="font-serif italic font-normal text-sage">precisión</span> inteligente.
+            </h1>
+            <p class="text-base sm:text-lg text-forest/75 leading-relaxed mb-8 max-w-2xl mx-auto">
+                Elige la silueta, selecciona cada flor viendo su ilustración en tiempo real, combina papeles sostenibles y acompáñalo de nuestras macetas inteligentes con sensores IA.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#personalizador" class="inline-flex items-center gap-2 bg-forest hover:bg-forest-light text-white font-semibold px-7 py-3.5 rounded-full shadow-soft transition-all hover:-translate-y-0.5">
+                    <i data-lucide="wand-2" class="w-4 h-4 text-cyanai"></i>
+                    Crear mi Ramo Ahora
+                </a>
+                <a href="#macetas-ia" class="inline-flex items-center gap-2 bg-white hover:bg-sage-light/60 text-forest border border-forest/15 font-semibold px-7 py-3.5 rounded-full transition-all">
+                    Explorar Macetas con IA
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PERSONALIZADOR DE RAMOS ==================== -->
+    <section id="personalizador" class="py-14 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Cabecera + Asistente IA -->
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-cyanai mb-2 block">Atelier Interactivo</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-forest">Personalizador de Ramos</h2>
+                    <p class="text-forest/70 mt-1.5 text-sm sm:text-base">Añade flores y observa al instante cómo toma forma tu creación.</p>
+                </div>
+
+                <!-- Recomendador IA por Ocasión -->
+                <div class="bg-white p-4 rounded-2xl border border-cyanai/35 shadow-soft">
+                    <div class="flex items-center gap-2 text-xs font-bold text-forest mb-2.5">
+                        <i data-lucide="cpu" class="w-4 h-4 text-cyanai"></i>
+                        <span>RECOMENDADOR IA POR OCASIÓN:</span>
+                    </div>
+                    <div id="ai-presets-bar" class="flex flex-wrap gap-2">
+                        <button type="button" data-preset="amor" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition cursor-pointer">
+                            ❤️ Amor y Pasión
+                        </button>
+                        <button type="button" data-preset="cumpleanos" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition cursor-pointer">
+                            🎂 Cumpleaños Alegre
+                        </button>
+                        <button type="button" data-preset="calma" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-50 text-purple-800 hover:bg-purple-100 border border-purple-200 transition cursor-pointer">
+                            🌿 Calma & Zen
+                        </button>
+                        <button type="button" data-preset="hogar" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyanai-light text-forest hover:bg-cyanai/20 border border-cyanai/30 transition cursor-pointer">
+                            🤖 Hogar Inteligente
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Banner Nota Botánica IA -->
+            <div id="ai-note-banner" class="hidden mb-8 bg-gradient-to-r from-forest to-forest-light text-white p-4 sm:p-5 rounded-2xl shadow-soft flex items-start sm:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-cyanai/20 border border-cyanai/40 flex items-center justify-center shrink-0">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-cyanai"></i>
+                    </div>
+                    <div>
+                        <p id="ai-note-title" class="text-xs font-bold uppercase tracking-wider text-cyanai">Sugerencia Floria-IA</p>
+                        <p id="ai-note-text" class="text-sm text-white/95 mt-0.5"></p>
+                    </div>
+                </div>
+                <button type="button" id="close-ai-banner" class="text-white/70 hover:text-white p-1 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Grid Principal del Personalizador -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- COLUMNA IZQUIERDA (Sticky): Vista Previa SVG + Desglose Flores + Total -->
+                <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+                    <div class="bg-white rounded-3xl p-6 border border-forest/10 shadow-soft">
+                        <!-- Barra Superior Vista Previa -->
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-sage-light text-forest">
+                                <i data-lucide="eye" class="w-3.5 h-3.5 text-sage"></i> Vista Previa en Vivo
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span id="stem-counter-badge" class="text-xs font-bold text-cyanai-dark bg-cyanai-light px-3 py-1 rounded-full">
+                                    0 tallos
+                                </span>
+                                <button type="button" id="reset-bouquet-btn" title="Resetear ramo" class="text-xs font-semibold text-forest/60 hover:text-rose-600 px-2.5 py-1 rounded-full border border-forest/10 hover:border-rose-200 transition cursor-pointer">
+                                    Resetear
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Lienzo SVG Interactivo -->
+                        <div id="svg-stage" class="relative w-full aspect-square max-h-[370px] mx-auto bg-gradient-to-b from-ivory to-sage-light/35 rounded-2xl border border-forest/10 flex items-center justify-center p-3 overflow-hidden select-none">
+                            <!-- Tooltip flotante al pasar el cursor / tocar una flor -->
+                            <div id="flower-tooltip" class="hidden pointer-events-none absolute z-30 px-3 py-1.5 rounded-xl bg-forest text-white text-xs font-semibold shadow-lg border border-cyanai/40 flex items-center gap-2">
+                                <span id="flower-tooltip-dot" class="w-2.5 h-2.5 rounded-full"></span>
+                                <span id="flower-tooltip-name">Flor</span>
+                            </div>
+
+                            <!-- Patrón cuadriculado sutil -->
+                            <svg class="absolute inset-0 w-full h-full opacity-25 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <pattern id="bg-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                                        <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#4B7F5A" stroke-width="0.5"/>
+                                    </pattern>
+                                </defs>
+                                <rect width="100%" height="100%" fill="url(#bg-grid)"/>
+                            </svg>
+
+                            <!-- SVG DEL RAMO -->
+                            <svg id="bouquet-svg" viewBox="0 0 400 420" class="w-full h-full drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="holoPaperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#E0F6FB" stop-opacity="0.9"/>
+                                        <stop offset="50%" stop-color="#D1FAE5" stop-opacity="0.8"/>
+                                        <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0.92"/>
+                                    </linearGradient>
+                                    <filter id="aiCyanGlow" x="-25%" y="-25%" width="150%" height="150%">
+                                        <feGaussianBlur stdDeviation="3" result="blur"/>
+                                        <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                                    </filter>
+                                </defs>
+
+                                <g id="svg-layer-paper-back"></g>
+                                <g id="svg-layer-stems"></g>
+                                <g id="svg-layer-flowers"></g>
+                                <g id="svg-layer-paper-front"></g>
+                                <g id="svg-layer-ribbon"></g>
+                                <g id="svg-layer-card"></g>
+                            </svg>
+                        </div>
+
+                        <!-- Barra Visual: Flores en tu ramo -->
+                        <div class="mt-4 bg-ivory rounded-2xl p-3.5 border border-forest/10">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-forest/75 flex items-center gap-1.5">
+                                    <i data-lucide="flower-2" class="w-3.5 h-3.5 text-sage"></i>
+                                    Flores en tu ramo
+                                </span>
+                                <span class="text-[10px] text-forest/50">Toca una flor arriba para ver su nombre</span>
+                            </div>
+                            <div id="active-flowers-strip" class="flex flex-wrap gap-2 min-h-[38px] items-center">
+                                <!-- Renderizado dinámico -->
+                            </div>
+                        </div>
+
+                        <!-- Desglose de Precios en Tiempo Real -->
+                        <div class="mt-4 pt-4 border-t border-forest/10 space-y-2 text-xs text-forest/75">
+                            <div class="flex justify-between">
+                                <span>Estructura (<strong id="summary-shape" class="text-forest">Redondo Clásico</strong>)</span>
+                                <span id="summary-shape-price" class="font-bold text-forest">15.00 €</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Flores (<strong id="summary-flowers-count" class="text-forest">0</strong> tallos)</span>
+                                <span id="summary-flowers-price" class="font-bold text-forest">0.00 €</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Papel (<strong id="summary-paper" class="text-forest">Kraft Natural</strong>)</span>
+                                <span id="summary-paper-price" class="font-bold text-forest">Gratis</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Lazo (<strong id="summary-ribbon" class="text-forest">Raso Verde Bosque</strong>)</span>
+                                <span id="summary-ribbon-price" class="font-bold text-forest">Gratis</span>
+                            </div>
+                        </div>
+
+                        <!-- Total y Botón Añadir al Carrito -->
+                        <div class="mt-4 flex items-center justify-between bg-ivory p-4 rounded-2xl border border-forest/10">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-forest/60 block">Precio Total</span>
+                                <span class="text-[11px] text-sage font-medium">IVA e hidratación incluidos</span>
+                            </div>
+                            <span id="bouquet-total-price" class="text-3xl font-bold text-forest">15.00 €</span>
+                        </div>
+
+                        <button type="button" id="add-bouquet-cart-btn" class="mt-4 w-full py-4 px-6 rounded-2xl bg-forest hover:bg-forest-light text-white font-bold text-base shadow-soft transition-all flex items-center justify-center gap-2.5 cursor-pointer active:scale-[0.99]">
+                            <i data-lucide="shopping-bag" class="w-5 h-5 text-cyanai"></i>
+                            <span>Añadir Ramo al Carrito</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA: Controles de Personalización -->
+                <div class="lg:col-span-7 space-y-7">
+
+                    <!-- PASO 1: Forma del Ramo -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-7 border border-forest/10 shadow-soft">
+                        <div class="flex items-center gap-3 mb-5">
+                            <span class="w-8 h-8 rounded-full bg-forest text-white font-bold text-sm flex items-center justify-center">1</span>
+                            <div>
+                                <h3 class="text-lg font-bold text-forest">Forma del Ramo</h3>
+                                <p class="text-xs text-forest/65">Elige la caída artística o nuestra maceta inteligente con sensores IA.</p>
+                            </div>
+                        </div>
+                        <div id="shape-selector-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+                    </div>
+
+                    <!-- PASO 2: Selección de Flores -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-7 border border-forest/10 shadow-soft">
+                        <div class="flex items-center justify-between gap-3 mb-5">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-forest text-white font-bold text-sm flex items-center justify-center">2</span>
+                                <div>
+                                    <h3 class="text-lg font-bold text-forest">Selección de Flores</h3>
+                                    <p class="text-xs text-forest/65">Pulsa + o - para combinar variedades (hasta 24 tallos).</p>
+                                </div>
+                            </div>
+                            <button type="button" id="clear-flowers-btn" class="text-xs font-semibold text-forest/60 hover:text-rose-600 underline cursor-pointer">
+                                Vaciar flores
+                            </button>
+                        </div>
+                        <div id="flower-selector-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+                    </div>
+
+                    <!-- PASO 3: Papel Envoltorio -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-7 border border-forest/10 shadow-soft">
+                        <div class="flex items-center gap-3 mb-5">
+                            <span class="w-8 h-8 rounded-full bg-forest text-white font-bold text-sm flex items-center justify-center">3</span>
+                            <div>
+                                <h3 class="text-lg font-bold text-forest">Papel Envoltorio</h3>
+                                <p class="text-xs text-forest/65">Materiales ecológicos y acabados inteligentes.</p>
+                            </div>
+                        </div>
+                        <div id="paper-selector-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                    </div>
+
+                    <!-- PASO 4: Lazo y Tarjeta Dedicatoria -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-7 border border-forest/10 shadow-soft space-y-6">
+                        <div>
+                            <div class="flex items-center gap-3 mb-5">
+                                <span class="w-8 h-8 rounded-full bg-forest text-white font-bold text-sm flex items-center justify-center">4</span>
+                                <div>
+                                    <h3 class="text-lg font-bold text-forest">Lazo y Tarjeta Dedicatoria</h3>
+                                    <p class="text-xs text-forest/65">Personaliza el cierre y añade un mensaje.</p>
+                                </div>
+                            </div>
+                            <div id="ribbon-selector-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                        </div>
+
+                        <div class="pt-5 border-t border-forest/10">
+                            <label for="gift-card-input" class="flex items-center gap-2 text-sm font-bold text-forest mb-2">
+                                <i data-lucide="pen-tool" class="w-4 h-4 text-sage"></i>
+                                Mensaje en Tarjeta Dedicatoria (Gratis)
+                            </label>
+                            <input type="text" id="gift-card-input" maxlength="90" placeholder="Ej. ¡Feliz cumpleaños! Con todo mi cariño..." class="w-full rounded-2xl border border-forest/15 bg-ivory px-4 py-3 text-sm text-forest placeholder:text-forest/40 focus:outline-none focus:border-cyanai focus:ring-2 focus:ring-cyanai/20 transition">
+                            <div class="flex justify-between text-[11px] text-forest/50 mt-1.5">
+                                <span>Se mostrará una etiqueta en la vista previa del ramo</span>
+                                <span><span id="gift-card-chars">0</span>/90</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CATÁLOGO MACETAS CON IA ==================== -->
+    <section id="macetas-ia" class="py-16 bg-white border-t border-forest/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-cyanai mb-2">
+                    <i data-lucide="cpu" class="w-4 h-4"></i> Hardware Botánico Inteligente
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-forest">Macetas con IA FLORIA</h2>
+                <p class="text-forest/70 mt-3 text-sm sm:text-base">
+                    Equipadas con sensores de humedad, temperatura y luz ambiental que regulan el riego y los nutrientes de forma autónoma.
+                </p>
+            </div>
+
+            <div id="smart-pots-container" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
+        </div>
+    </section>
+
+    <!-- ==================== SECCIÓN TECNOLOGÍA BOTÁNICA ==================== -->
+    <section id="tecnologia" class="py-14 bg-forest text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 text-cyanai">
+                        <i data-lucide="droplets" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg mb-1">Riego Predictivo IA</h4>
+                        <p class="text-sm text-white/75 leading-relaxed">Nuestras macetas calculan la evapotranspiración de cada especie y suministran agua exacta sin encharcamientos.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 text-cyanai">
+                        <i data-lucide="sprout" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg mb-1">Flores Frescas de Cultivo Local</h4>
+                        <p class="text-sm text-white/75 leading-relaxed">Cada tallo se recolecta bajo pedido en invernaderos de precisión para garantizar máxima durabilidad.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 text-cyanai">
+                        <i data-lucide="truck" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg mb-1">Envío Climatizado Gratis +60 €</h4>
+                        <p class="text-sm text-white/75 leading-relaxed">Transporte isotérmico con reserva de nutrientes para que tu ramo llegue impecable.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-ivory border-t border-forest/10 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-forest tracking-wider">FLORIA - IA</span>
+                <span class="text-forest/30">|</span>
+                <span class="text-xs text-forest/65">Floristería Inteligente © 2026</span>
+            </div>
+            <p class="text-xs text-forest/70">
+                Cupón de bienvenida: <span class="font-bold text-cyanai-dark bg-cyanai-light px-2.5 py-1 rounded-lg">FLORIA10</span> (10% de descuento en tu cesta)
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==================== DRAWER CARRITO DE COMPRAS ==================== -->
+    <div id="cart-backdrop" class="fixed inset-0 bg-forest-dark/50 backdrop-blur-xs z-50 hidden"></div>
+
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Cabecera Drawer -->
+        <div class="p-6 border-b border-forest/10 flex items-center justify-between bg-ivory">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-cyanai"></i>
+                <h3 class="font-bold text-lg text-forest">Tu Cesta Floral</h3>
+                <span id="drawer-items-badge" class="text-xs font-bold bg-forest text-white px-2.5 py-0.5 rounded-full">0</span>
+            </div>
+            <button type="button" id="close-cart-btn" class="p-2 rounded-full hover:bg-forest/10 text-forest transition cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Barra de Envío Gratis -->
+        <div class="px-6 py-3 bg-sage-light/65 border-b border-forest/5">
+            <p id="shipping-progress-text" class="text-xs font-medium text-forest mb-1.5">
+                ¡Añade <span class="font-bold">60.00 €</span> más para envío gratuito!
+            </p>
+            <div class="w-full h-2 bg-white rounded-full overflow-hidden">
+                <div id="shipping-progress-bar" class="h-full bg-cyanai transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Lista de Artículos -->
+        <div id="cart-items-list" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+
+        <!-- Resumen Económico & Checkout -->
+        <div id="cart-summary-footer" class="p-6 border-t border-forest/10 bg-ivory space-y-4 hidden">
+            <div>
+                <div class="flex gap-2">
+                    <input type="text" id="promo-code-input" placeholder="Código (ej: FLORIA10)" class="flex-1 rounded-xl border border-forest/15 bg-white px-3.5 py-2 text-xs font-semibold uppercase text-forest focus:outline-none focus:border-cyanai">
+                    <button type="button" id="apply-promo-btn" class="px-4 py-2 rounded-xl bg-forest text-white text-xs font-bold hover:bg-forest-light transition cursor-pointer">
+                        Aplicar
+                    </button>
+                </div>
+                <p id="promo-message" class="text-[11px] mt-1 hidden"></p>
+            </div>
+
+            <div class="space-y-1.5 text-sm border-t border-forest/10 pt-3">
+                <div class="flex justify-between text-forest/75">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal-val" class="font-semibold text-forest">0.00 €</span>
+                </div>
+                <div id="cart-discount-line" class="flex justify-between text-cyanai-dark font-semibold hidden">
+                    <span>Descuento FLORIA10 (10%)</span>
+                    <span id="cart-discount-val">-0.00 €</span>
+                </div>
+                <div class="flex justify-between text-forest/75">
+                    <span>Envío Climatizado</span>
+                    <span id="cart-shipping-val" class="font-semibold text-forest">4.95 €</span>
+                </div>
+                <div class="flex justify-between text-lg font-bold text-forest pt-2 border-t border-forest/10">
+                    <span>Total</span>
+                    <span id="cart-total-val">0.00 €</span>
+                </div>
+            </div>
+
+            <button type="button" id="proceed-checkout-btn" class="w-full py-3.5 px-6 rounded-2xl bg-forest hover:bg-forest-light text-white font-bold text-sm shadow-soft transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>Tramitar Pedido</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 text-cyanai"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==================== MODAL DE CHECKOUT ==================== -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-forest-dark/60 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-forest/10 relative max-h-[90vh] overflow-y-auto">
+            <button type="button" id="close-checkout-btn" class="absolute top-5 right-5 p-2 rounded-full hover:bg-forest/10 text-forest cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Vista Formulario -->
+            <div id="checkout-form-container">
+                <div class="flex items-center gap-2 text-cyanai text-xs font-bold uppercase tracking-wider mb-1">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i> Pedido Seguro FLORIA - IA
+                </div>
+                <h3 class="text-2xl font-bold text-forest mb-5">Datos de Entrega</h3>
+
+                <form id="checkout-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-forest mb-1">Nombre y apellidos</label>
+                        <input type="text" required placeholder="Ej. Laura Gómez" class="w-full rounded-xl border border-forest/15 bg-ivory px-4 py-2.5 text-sm focus:outline-none focus:border-cyanai">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-forest mb-1">Correo electrónico</label>
+                            <input type="email" required placeholder="laura@ejemplo.com" class="w-full rounded-xl border border-forest/15 bg-ivory px-4 py-2.5 text-sm focus:outline-none focus:border-cyanai">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-forest mb-1">Teléfono</label>
+                            <input type="tel" required placeholder="+34 612 345 678" class="w-full rounded-xl border border-forest/15 bg-ivory px-4 py-2.5 text-sm focus:outline-none focus:border-cyanai">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-forest mb-1">Dirección completa</label>
+                        <input type="text" required placeholder="Calle Jardines 18, 2º A, Madrid" class="w-full rounded-xl border border-forest/15 bg-ivory px-4 py-2.5 text-sm focus:outline-none focus:border-cyanai">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-forest mb-1">Fecha de entrega</label>
+                        <input type="date" id="checkout-date-input" required class="w-full rounded-xl border border-forest/15 bg-ivory px-4 py-2.5 text-sm focus:outline-none focus:border-cyanai">
+                    </div>
+
+                    <div class="bg-sage-light/60 p-4 rounded-2xl flex justify-between items-center">
+                        <span class="text-sm font-semibold text-forest">Total a pagar:</span>
+                        <span id="checkout-modal-total" class="text-xl font-bold text-forest">0.00 €</span>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-forest hover:bg-forest-light text-white font-bold text-sm shadow-soft transition cursor-pointer">
+                        Confirmar Pedido Floral
+                    </button>
+                </form>
+            </div>
+
+            <!-- Vista Confirmación -->
+            <div id="checkout-success-container" class="hidden text-center py-6 space-y-4">
+                <div class="w-16 h-16 rounded-full bg-cyanai-light text-cyanai mx-auto flex items-center justify-center">
+                    <i data-lucide="check-circle-2" class="w-10 h-10"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-forest">¡Pedido Confirmado!</h3>
+                <p class="text-sm text-forest/75 max-w-sm mx-auto">
+                    Nuestro laboratorio botánico <strong>FLORIA - IA</strong> ha recibido tu diseño y preparará tus flores con hidratación optimizada.
+                </p>
+                <div class="bg-ivory p-4 rounded-2xl border border-forest/10 text-xs text-forest/80">
+                    Referencia de seguimiento: <span id="order-ref-code" class="font-mono font-bold text-cyanai-dark">#FLR-2026</span>
+                </div>
+                <button type="button" id="finish-checkout-btn" class="mt-2 px-8 py-3 rounded-full bg-forest text-white font-semibold text-sm hover:bg-forest-light transition cursor-pointer">
+                    Volver a la tienda
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCRIPT PRINCIPAL ==================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            // --- 1. CATÁLOGOS DE DATOS ---
+            const SHAPES = [
+                { id: 'clasico', name: 'Ramo Clásico', price: 15.00, desc: 'Abanico tradicional equilibrado y atemporal.' },
+                { id: 'redondo', name: 'Ramo Redondo', price: 19.00, desc: 'Cúpula compacta y simétrica de alta densidad.' },
+                { id: 'cascada', name: 'Ramo Cascada', price: 24.00, desc: 'Caída vertical y escalonada de gran movimiento.' },
+                { id: 'silvestre', name: 'Bouquet Silvestre', price: 18.00, desc: 'Composición orgánica y asimétrica de campo.' },
+                { id: 'maceta_ia', name: 'Maceta Inteligente IA', price: 35.00, desc: 'Base con sensor de humedad y riego autónomo.', isAI: true }
+            ];
+
+            const FLOWERS = [
+                { id: 'rosa', name: 'Rosa Roja', plural: 'Rosas Rojas', price: 3.50, color: '#E11D48', inner: '#881337', highlight: '#FDA4AF', type: 'rose' },
+                { id: 'peonia', name: 'Peonía Rosa', plural: 'Peonías Rosas', price: 4.50, color: '#F472B6', inner: '#BE185D', highlight: '#FBCFE8', type: 'peony' },
+                { id: 'girasol', name: 'Girasol', plural: 'Girasoles', price: 3.00, color: '#FACC15', inner: '#451A03', highlight: '#FEF08A', type: 'sunflower' },
+                { id: 'tulipan', name: 'Tulipán Coral', plural: 'Tulipanes Coral', price: 2.80, color: '#FB7185', inner: '#E11D48', highlight: '#FECDD3', type: 'tulip' },
+                { id: 'lavanda', name: 'Lavanda', plural: 'Lavandas', price: 2.20, color: '#9333EA', inner: '#581C87', highlight: '#D8B4FE', type: 'lavender' },
+                { id: 'margarita', name: 'Margarita Blanca', plural: 'Margaritas Blancas', price: 2.00, color: '#FFFFFF', inner: '#F59E0B', highlight: '#FEF3C7', type: 'daisy' },
+                { id: 'eucalipto', name: 'Eucalipto Verde', plural: 'Eucaliptos Verdes', price: 1.80, color: '#4B7F5A', inner: '#183A27', highlight: '#A7F3D0', type: 'eucalyptus' },
+                { id: 'orquidea_ia', name: 'Orquídea Azul IA', plural: 'Orquídeas Azules IA', price: 5.50, color: '#16A5C7', inner: '#0E7C96', highlight: '#BAE6FD', type: 'orchid', isAI: true }
+            ];
+
+            const PAPERS = [
+                { id: 'kraft', name: 'Kraft Natural', price: 0, fill: '#D4B483', stroke: '#A68656' },
+                { id: 'lino', name: 'Blanco Lino', price: 2.00, fill: '#FFFFFF', stroke: '#CBD5E1' },
+                { id: 'salvia', name: 'Verde Salvia', price: 2.50, fill: '#8BB396', stroke: '#4B7F5A' },
+                { id: 'negro', name: 'Negro Mate', price: 3.50, fill: '#1E293B', stroke: '#0F172A' },
+                { id: 'translucido_ia', name: 'Papel Translúcido IA', price: 4.00, fill: 'url(#holoPaperGrad)', stroke: '#16A5C7', isAI: true }
+            ];
+
+            const RIBBONS = [
+                { id: 'raso_verde', name: 'Raso Verde Bosque', price: 0, color: '#183A27' },
+                { id: 'cian_tech', name: 'Cinta Cian Tech', price: 3.00, color: '#16A5C7', isAI: true },
+                { id: 'yute', name: 'Yute Natural', price: 1.00, color: '#B48A5A' },
+                { id: 'terciopelo', name: 'Terciopelo Borgoña', price: 2.50, color: '#881337' },
+                { id: 'sin_lazo', name: 'Sin Lazo', price: 0, color: 'transparent' }
+            ];
+
+            const SMART_POTS = [
+                {
+                    id: 'aura-mini',
+                    name: 'Maceta Aura Mini',
+                    price: 39.00,
+                    badge: 'Compacta & Escritorio',
+                    specs: ['Sensor óptico de humedad', 'Autonomía de riego: 15 días', 'Anillo LED de estado'],
+                    desc: 'Diseñada para mesas de trabajo y rincones luminosos. Mantiene tus flores siempre frescas.'
+                },
+                {
+                    id: 'florasense-pro',
+                    name: 'Maceta FloraSense Pro',
+                    price: 69.00,
+                    badge: 'Más Vendida',
+                    specs: ['Algoritmo IA de hidratación', 'Sincronización App móvil', 'Depósito inteligente 30 días'],
+                    desc: 'Analiza temperatura y humedad ambiental para dosificar agua y nutrientes al mililitro.'
+                },
+                {
+                    id: 'biotwin-duo',
+                    name: 'Maceta BioTwin Duo',
+                    price: 95.00,
+                    badge: 'Doble Cámara IA',
+                    specs: ['Luz espectro bio-crecimiento', 'Sensor pH + conductividad', 'Acabado cerámica + circuito'],
+                    desc: 'Sistema profesional de doble cámara que prolonga la vida floral hasta 3 semanas.'
+                }
+            ];
+
+            // --- 2. ESTADO REACTIVO ---
+            const state = {
+                shape: 'clasico',
+                flowers: {
+                    rosa: 3,
+                    eucalipto: 2,
+                    tulipan: 2
+                },
+                paper: 'kraft',
+                ribbon: 'raso_verde',
+                giftCard: '',
+                cart: [],
+                discountActive: false
+            };
+
+            // --- 3. ILUSTRACIONES BOTÁNICAS SVG DE CADA FLOR ---
+            function getFlowerBotanicalSVG(flower) {
+                switch (flower.type) {
+                    case 'rose':
+                        return `
+                            <g>
+                                <circle cx="0" cy="0" r="16" fill="${flower.color}" stroke="#183A27" stroke-width="1.4"/>
+                                <path d="M -12 -5 C -14 -14, 0 -17, 7 -11 C 15 -6, 14 9, 4 13 C -7 16, -15 6, -12 -5 Z" fill="${flower.color}" stroke="#183A27" stroke-width="1.2"/>
+                                <path d="M -7 -4 C -8 -10, 2 -11, 6 -6 C 10 -1, 7 8, -1 8 C -8 8, -9 1, -7 -4 Z" fill="${flower.inner}" opacity="0.35"/>
+                                <path d="M -6 -2 C -6 -7, 3 -8, 6 -3 C 8 2, 3 7, -2 6 C -6 5, -6 1, -4 -1 C -2 -3, 2 -2, 2 1 C 2 3, -1 3, -1 1" fill="none" stroke="${flower.highlight}" stroke-width="1.6" stroke-linecap="round"/>
+                            </g>
+                        `;
+                    case 'peony':
+                        return `
+                            <g>
+                                <circle cx="-8" cy="-8" r="9" fill="${flower.color}" stroke="#183A27" stroke-width="1.2"/>
+                                <circle cx="8" cy="-8" r="9" fill="${flower.color}" stroke="#183A27" stroke-width="1.2"/>
+                                <circle cx="-9" cy="6" r="9" fill="${flower.color}" stroke="#183A27" stroke-width="1.2"/>
+                                <circle cx="9" cy="6" r="9" fill="${flower.color}" stroke="#183A27" stroke-width="1.2"/>
+                                <circle cx="0" cy="-11" r="8.5" fill="${flower.highlight}" stroke="#183A27" stroke-width="1.2"/>
+                                <circle cx="0" cy="10" r="8.5" fill="${flower.highlight}" stroke="#183A27" stroke-width="1.2"/>
+                                <circle cx="0" cy="0" r="9.5" fill="${flower.color}" stroke="${flower.inner}" stroke-width="1.3"/>
+                                <circle cx="0" cy="0" r="4" fill="#FDE047" stroke="#183A27" stroke-width="1"/>
+                            </g>
+                        `;
+                    case 'sunflower': {
+                        let petals = '';
+                        for (let a = 0; a < 360; a += 30) {
+                            petals += `<ellipse cx="0" cy="-13" rx="3.2" ry="7.5" transform="rotate(${a})" fill="${flower.color}" stroke="#183A27" stroke-width="1.1"/>`;
+                        }
+                        return `
+                            <g>
+                                ${petals}
+                                <circle cx="0" cy="0" r="8" fill="${flower.inner}" stroke="#183A27" stroke-width="1.4"/>
+                                <circle cx="-2.5" cy="-2" r="1.1" fill="#FACC15"/>
+                                <circle cx="2.5" cy="-1.5" r="1.1" fill="#FACC15"/>
+                                <circle cx="0" cy="2.5" r="1.1" fill="#FACC15"/>
+                                <circle cx="-2" cy="2" r="0.9" fill="#FDE047"/>
+                                <circle cx="2.5" cy="2" r="0.9" fill="#FDE047"/>
+                            </g>
+                        `;
+                    }
+                    case 'tulip':
+                        return `
+                            <g>
+                                <path d="M -11 -4 C -12 -14, -4 -17, 0 -10 C 4 -17, 12 -14, 11 -4 C 11 7, 6 13, 0 13 C -6 13, -11 7, -11 -4 Z" fill="${flower.color}" stroke="#183A27" stroke-width="1.4" stroke-linejoin="round"/>
+                                <path d="M -5 -4 C -5 -13, 0 -16, 0 -16 C 0 -16, 5 -13, 5 -4 C 5 6, 3 13, 0 13 C -3 13, -5 6, -5 -4 Z" fill="${flower.highlight}" stroke="#183A27" stroke-width="1.2"/>
+                            </g>
+                        `;
+                    case 'lavender':
+                        return `
+                            <g>
+                                <line x1="0" y1="14" x2="0" y2="-16" stroke="#245238" stroke-width="2" stroke-linecap="round"/>
+                                <ellipse cx="0" cy="-15" rx="3.8" ry="5" fill="${flower.highlight}" stroke="#183A27" stroke-width="1.1"/>
+                                <ellipse cx="-4.5" cy="-8" rx="4" ry="4.5" transform="rotate(-20 -4.5 -8)" fill="${flower.color}" stroke="#183A27" stroke-width="1.1"/>
+                                <ellipse cx="4.5" cy="-8" rx="4" ry="4.5" transform="rotate(20 4.5 -8)" fill="${flower.color}" stroke="#183A27" stroke-width="1.1"/>
+                                <ellipse cx="-5" cy="0" rx="4.2" ry="4.8" transform="rotate(-20 -5 0)" fill="${flower.inner}" stroke="#183A27" stroke-width="1.1"/>
+                                <ellipse cx="5" cy="0" rx="4.2" ry="4.8" transform="rotate(20 5 0)" fill="${flower.inner}" stroke="#183A27" stroke-width="1.1"/>
+                                <ellipse cx="0" cy="6" rx="4" ry="4.5" fill="${flower.color}" stroke="#183A27" stroke-width="1.1"/>
+                            </g>
+                        `;
+                    case 'daisy': {
+                        let petals = '';
+                        for (let a = 0; a < 360; a += 36) {
+                            petals += `<ellipse cx="0" cy="-11.5" rx="3.3" ry="7" transform="rotate(${a})" fill="${flower.color}" stroke="#183A27" stroke-width="1.1"/>`;
+                        }
+                        return `
+                            <g>
+                                ${petals}
+                                <circle cx="0" cy="0" r="5.5" fill="${flower.inner}" stroke="#183A27" stroke-width="1.3"/>
+                            </g>
+                        `;
+                    }
+                    case 'eucalyptus':
+                        return `
+                            <g>
+                                <path d="M 0 14 Q -2 0 1 -15" stroke="#183A27" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                                <ellipse cx="-8" cy="4" rx="7" ry="5.5" transform="rotate(-25 -8 4)" fill="${flower.color}" stroke="#183A27" stroke-width="1.3"/>
+                                <ellipse cx="8" cy="-1" rx="7" ry="5.5" transform="rotate(25 8 -1)" fill="#8BB396" stroke="#183A27" stroke-width="1.3"/>
+                                <ellipse cx="-7" cy="-9" rx="6.5" ry="5" transform="rotate(-20 -7 -9)" fill="#8BB396" stroke="#183A27" stroke-width="1.3"/>
+                                <ellipse cx="5" cy="-14" rx="5.5" ry="4.5" transform="rotate(20 5 -14)" fill="${flower.highlight}" stroke="#183A27" stroke-width="1.3"/>
+                            </g>
+                        `;
+                    case 'orchid':
+                    default:
+                        return `
+                            <g filter="url(#aiCyanGlow)">
+                                <ellipse cx="0" cy="-12" rx="6.5" ry="10.5" fill="${flower.color}" stroke="#183A27" stroke-width="1.3"/>
+                                <ellipse cx="-12" cy="-1" rx="10.5" ry="6.5" fill="${flower.color}" stroke="#183A27" stroke-width="1.3"/>
+                                <ellipse cx="12" cy="-1" rx="10.5" ry="6.5" fill="${flower.color}" stroke="#183A27" stroke-width="1.3"/>
+                                <ellipse cx="-7" cy="10" rx="6.5" ry="9" transform="rotate(25 -7 10)" fill="${flower.highlight}" stroke="#183A27" stroke-width="1.3"/>
+                                <ellipse cx="7" cy="10" rx="6.5" ry="9" transform="rotate(-25 7 10)" fill="${flower.highlight}" stroke="#183A27" stroke-width="1.3"/>
+                                <circle cx="0" cy="0" r="4.5" fill="#FFFFFF" stroke="#0E7C96" stroke-width="1.5"/>
+                            </g>
+                        `;
+                }
+            }
+
+            // --- 4. CÁLCULOS Y UTILIDADES ---
+            function getTotalStems() {
+                return Object.values(state.flowers).reduce((sum, n) => sum + n, 0);
+            }
+
+            function calculateBouquetTotals() {
+                const shapeObj = SHAPES.find(s => s.id === state.shape) || SHAPES[0];
+                const paperObj = PAPERS.find(p => p.id === state.paper) || PAPERS[0];
+                const ribbonObj = RIBBONS.find(r => r.id === state.ribbon) || RIBBONS[0];
+
+                let flowersCost = 0;
+                for (const [fId, qty] of Object.entries(state.flowers)) {
+                    const f = FLOWERS.find(item => item.id === fId);
+                    if (f) flowersCost += f.price * qty;
+                }
+
+                const isSmartPot = shapeObj.id === 'maceta_ia';
+                const effectivePaperCost = isSmartPot ? 0 : paperObj.price;
+                const total = shapeObj.price + flowersCost + effectivePaperCost + ribbonObj.price;
+
+                return { shapeObj, paperObj, ribbonObj, flowersCost, effectivePaperCost, total, isSmartPot };
+            }
+
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            function showToast(msg, type = 'success') {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+
+                const el = document.createElement('div');
+                const borderStyle = type === 'error' ? 'bg-rose-700' : (type === 'ai' ? 'bg-forest border border-cyanai' : 'bg-forest');
+                el.className = `${borderStyle} text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0`;
+                el.innerHTML = `
+                    <span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-rose-300' : 'bg-cyanai'}"></span>
+                    <span>${escapeHTML(msg)}</span>
+                `;
+                container.appendChild(el);
+
+                requestAnimationFrame(() => {
+                    el.classList.remove('translate-y-2', 'opacity-0');
+                });
+
+                setTimeout(() => {
+                    el.classList.add('opacity-0', 'translate-y-2');
+                    setTimeout(() => el.remove(), 300);
+                }, 3000);
+            }
+
+            // --- 5. RENDERIZADO DE CONTROLES DEL PERSONALIZADOR ---
+            function renderAllControls() {
+                // 1. Formas
+                const shapeGrid = document.getElementById('shape-selector-grid');
+                shapeGrid.innerHTML = SHAPES.map(s => {
+                    const selected = state.shape === s.id;
+                    return `
+                        <button type="button" data-select-shape="${s.id}" class="text-left p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between ${selected ? 'border-forest bg-sage-light/35 shadow-2xs' : 'border-forest/10 hover:border-forest/30 bg-ivory/60'}">
+                            <div class="flex justify-between items-start gap-2 w-full mb-1">
+                                <span class="font-bold text-sm text-forest flex items-center gap-1.5">
+                                    ${s.name}
+                                    ${s.isAI ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-cyanai text-white font-bold">IA</span>' : ''}
+                                </span>
+                                <span class="font-bold text-sm text-sage shrink-0">${s.price.toFixed(2)} €</span>
+                            </div>
+                            <p class="text-xs text-forest/65">${s.desc}</p>
+                        </button>
+                    `;
+                }).join('');
+
+                // 2. Flores
+                const flowerGrid = document.getElementById('flower-selector-grid');
+                flowerGrid.innerHTML = FLOWERS.map(f => {
+                    const qty = state.flowers[f.id] || 0;
+                    return `
+                        <div class="p-3.5 rounded-2xl border ${qty > 0 ? 'border-sage bg-sage-light/30 shadow-2xs' : 'border-forest/10 bg-ivory/50'} flex items-center justify-between gap-3 transition-all">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-2xl bg-white border border-forest/10 shadow-2xs flex items-center justify-center shrink-0 p-1">
+                                    <svg viewBox="-22 -22 44 44" class="w-full h-full overflow-visible">
+                                        ${getFlowerBotanicalSVG(f)}
+                                    </svg>
+                                </div>
+                                <div class="truncate">
+                                    <div class="text-sm font-bold text-forest flex items-center gap-1 truncate">
+                                        <span>${f.name}</span>
+                                        ${f.isAI ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-cyanai-light text-cyanai-dark border border-cyanai/30 font-bold">IA</span>' : ''}
+                                    </div>
+                                    <div class="text-xs text-forest/65 font-medium">${f.price.toFixed(2)} € / tallo</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 bg-white rounded-xl border border-forest/10 p-1 shrink-0">
+                                <button type="button" data-flower-id="${f.id}" data-flower-delta="-1" class="w-7 h-7 rounded-lg hover:bg-ivory flex items-center justify-center text-forest font-bold cursor-pointer" aria-label="Quitar ${f.name}">-</button>
+                                <span class="w-5 text-center text-sm font-bold text-forest">${qty}</span>
+                                <button type="button" data-flower-id="${f.id}" data-flower-delta="1" class="w-7 h-7 rounded-lg bg-forest text-white hover:bg-forest-light flex items-center justify-center font-bold cursor-pointer" aria-label="Añadir ${f.name}">+</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // 3. Papel Envoltorio
+                const isSmartPot = state.shape === 'maceta_ia';
+                const paperGrid = document.getElementById('paper-selector-grid');
+                paperGrid.innerHTML = PAPERS.map(p => {
+                    const selected = state.paper === p.id;
+                    return `
+                        <button type="button" data-select-paper="${p.id}" class="text-left p-3.5 rounded-2xl border-2 transition cursor-pointer ${isSmartPot ? 'opacity-50' : ''} ${selected ? 'border-forest bg-sage-light/35' : 'border-forest/10 hover:border-forest/30'}">
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <span class="w-5 h-5 rounded-full border border-forest/20 shrink-0" style="background: ${p.id === 'translucido_ia' ? 'linear-gradient(135deg, #16A5C7, #A7F3D0)' : p.fill}"></span>
+                                <span class="text-xs font-bold text-forest leading-tight">${p.name}</span>
+                            </div>
+                            <div class="text-xs font-semibold text-sage pl-7">
+                                ${isSmartPot ? 'No aplica en maceta' : (p.price === 0 ? 'Gratis' : `+${p.price.toFixed(2)} €`)}
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+
+                // 4. Lazo
+                const ribbonGrid = document.getElementById('ribbon-selector-grid');
+                ribbonGrid.innerHTML = RIBBONS.map(r => {
+                    const selected = state.ribbon === r.id;
+                    const swatchStyle = r.id === 'sin_lazo'
+                        ? 'background: repeating-linear-gradient(45deg, #f1f5f9, #f1f5f9 4px, #cbd5e1 4px, #cbd5e1 8px)'
+                        : `background-color: ${r.color}`;
+                    return `
+                        <button type="button" data-select-ribbon="${r.id}" class="text-left p-3.5 rounded-2xl border-2 transition cursor-pointer ${selected ? 'border-forest bg-sage-light/35' : 'border-forest/10 hover:border-forest/30'}">
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <span class="w-5 h-5 rounded-full border border-forest/20 shrink-0" style="${swatchStyle}"></span>
+                                <span class="text-xs font-bold text-forest leading-tight">${r.name}</span>
+                            </div>
+                            <div class="text-xs font-semibold text-sage pl-7">
+                                ${r.price === 0 ? 'Gratis' : `+${r.price.toFixed(2)} €`}
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // --- 6. VISTA PREVIA SVG EN TIEMPO REAL ---
+            // Devuelve la configuración geométrica completa de cada tipo de ramo para que
+            // el envoltorio, los tallos, la posición y escala de cada flor, el lazo y la
+            // tarjeta cambien realmente al alternar entre estilos.
+            function getShapeGeometry(shape) {
+                switch (shape) {
+                    case 'redondo':
+                        return {
+                            cx: 200,
+                            cy: 148,
+                            rx: 68,
+                            ry: 50,
+                            minX: 132,
+                            maxX: 268,
+                            minY: 96,
+                            maxY: 198,
+                            stemBaseX: 200,
+                            stemBaseY: 274,
+                            ribbonY: 268,
+                            cardTransform: 'translate(254, 254) rotate(10)',
+                            backPaper: (fill, stroke) => `
+                                <ellipse cx="200" cy="148" rx="84" ry="64" fill="${fill}" stroke="${stroke}" stroke-width="2.5" opacity="0.55"/>
+                                <path d="M 118 165 L 200 225 L 282 165 L 244 352 L 156 352 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" opacity="0.88"/>
+                            `,
+                            frontPaper: (fill, stroke) => `
+                                <path d="M 122 188 Q 200 236 278 188 L 240 364 Q 200 374 160 364 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.6" stroke-linejoin="round" opacity="0.97"/>
+                                <path d="M 122 188 Q 200 250 278 188" fill="none" stroke="${stroke}" stroke-width="1.6" opacity="0.5"/>
+                            `
+                        };
+                    case 'cascada':
+                        return {
+                            cx: 204,
+                            cy: 162,
+                            rx: 58,
+                            ry: 92,
+                            minX: 136,
+                            maxX: 278,
+                            minY: 74,
+                            maxY: 264,
+                            stemBaseX: 200,
+                            stemBaseY: 292,
+                            ribbonY: 286,
+                            cardTransform: 'translate(252, 272) rotate(12)',
+                            backPaper: (fill, stroke) => `
+                                <path d="M 108 145 L 200 92 L 292 145 L 258 368 L 142 368 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" opacity="0.84"/>
+                                <path d="M 142 368 L 200 404 L 258 368 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round" opacity="0.72"/>
+                            `,
+                            frontPaper: (fill, stroke) => `
+                                <path d="M 124 236 L 200 274 L 276 236 L 246 376 L 200 402 L 154 376 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.6" stroke-linejoin="round" opacity="0.97"/>
+                                <path d="M 200 274 L 200 402" fill="none" stroke="${stroke}" stroke-width="1.5" opacity="0.45"/>
+                            `
+                        };
+                    case 'silvestre':
+                        return {
+                            cx: 200,
+                            cy: 146,
+                            rx: 86,
+                            ry: 62,
+                            minX: 112,
+                            maxX: 288,
+                            minY: 72,
+                            maxY: 222,
+                            stemBaseX: 200,
+                            stemBaseY: 296,
+                            ribbonY: 292,
+                            cardTransform: 'translate(256, 274) rotate(14)',
+                            backPaper: (fill, stroke) => `
+                                <path d="M 88 158 L 152 108 L 226 116 L 310 152 L 246 356 L 154 356 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round" opacity="0.82"/>
+                            `,
+                            frontPaper: (fill, stroke) => `
+                                <path d="M 114 234 L 184 262 L 284 222 L 238 370 L 160 370 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" opacity="0.95"/>
+                                <path d="M 114 234 L 184 278 L 284 222" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.55"/>
+                            `
+                        };
+                    case 'maceta_ia':
+                        return {
+                            cx: 200,
+                            cy: 146,
+                            rx: 72,
+                            ry: 52,
+                            minX: 124,
+                            maxX: 276,
+                            minY: 84,
+                            maxY: 214,
+                            stemBaseX: 200,
+                            stemBaseY: 260,
+                            ribbonY: 266,
+                            cardTransform: 'translate(258, 278) rotate(8)',
+                            backPaper: () => '',
+                            frontPaper: () => `
+                                <rect x="130" y="255" width="140" height="22" rx="6" fill="#FFFFFF" stroke="#183A27" stroke-width="3.5"/>
+                                <path d="M 142 277 L 154 378 C 155 386 162 392 170 392 H 230 C 238 392 245 386 246 378 L 258 277 Z" fill="#FFFFFF" stroke="#183A27" stroke-width="3.5" stroke-linejoin="round"/>
+                                <path d="M 185 277 V 325 L 168 342" stroke="#183A27" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                <circle cx="165" cy="345" r="5" fill="#FFFFFF" stroke="#183A27" stroke-width="2.5"/>
+                                <path d="M 215 392 V 345 L 232 328" stroke="#16A5C7" stroke-width="3.5" fill="none" stroke-linecap="round" filter="url(#aiCyanGlow)"/>
+                                <circle cx="235" cy="325" r="5.5" fill="#16A5C7"/>
+                                <text x="200" y="375" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#183A27" letter-spacing="1.8">FLORIA - IA</text>
+                            `
+                        };
+                    case 'clasico':
+                    default:
+                        return {
+                            cx: 200,
+                            cy: 152,
+                            rx: 74,
+                            ry: 54,
+                            minX: 120,
+                            maxX: 280,
+                            minY: 82,
+                            maxY: 216,
+                            stemBaseX: 200,
+                            stemBaseY: 296,
+                            ribbonY: 292,
+                            cardTransform: 'translate(256, 272) rotate(11)',
+                            backPaper: (fill, stroke) => `
+                                <path d="M 95 165 L 200 105 L 305 165 L 245 355 L 155 355 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" opacity="0.88"/>
+                                <path d="M 110 180 L 200 128 L 290 180" fill="none" stroke="${stroke}" stroke-width="1.5" opacity="0.45"/>
+                            `,
+                            frontPaper: (fill, stroke) => `
+                                <path d="M 118 225 L 200 265 L 282 225 L 236 375 L 164 375 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" opacity="0.96"/>
+                                <path d="M 118 225 L 200 285 L 200 375" fill="none" stroke="${stroke}" stroke-width="1.5" opacity="0.45"/>
+                            `
+                        };
+                }
+            }
+
+            // Calcula coordenadas (x, y) exactas para que cada flor quede centrada en la punta de su tallo
+            // respetando la silueta de cada tipo de ramo.
+            function getFlowerCoordinates(index, total, shape) {
+                const geom = getShapeGeometry(shape);
+                const safeTotal = Math.max(total, 1);
+                const goldenAngle = 2.39996323;
+                const t = (index + 0.5) / safeTotal;
+                const rNorm = Math.sqrt(t);
+                const theta = index * goldenAngle;
+
+                let rawX = geom.cx + rNorm * geom.rx * Math.cos(theta);
+                let rawY = geom.cy + rNorm * geom.ry * Math.sin(theta);
+                let scale = 0.88 + (1 - rNorm) * 0.24;
+                let angle = Math.sin(index * 2.1) * 10;
+
+                if (shape === 'cascada') {
+                    // Distribución escalonada hacia abajo en el centro para simular la caída en cascada
+                    const cascadeFactor = Math.pow(index / safeTotal, 1.15);
+                    rawX = 200 + Math.sin(index * 1.9) * (54 * (1 - cascadeFactor * 0.45));
+                    rawY = 98 + cascadeFactor * 155;
+                    scale = 0.96 - cascadeFactor * 0.14;
+                    angle = Math.sin(index * 1.7) * 16;
+                } else if (shape === 'silvestre') {
+                    // Mayor dispersión orgánica y variación de ángulos
+                    rawX += Math.sin(index * 2.7) * 14;
+                    rawY += Math.cos(index * 2.3) * 12;
+                    scale = 0.82 + ((index * 7) % 5) * 0.07;
+                    angle = Math.sin(index * 3.1) * 22;
+                } else if (shape === 'redondo') {
+                    // Agrupación más compacta en cúpula uniforme
+                    rawX = geom.cx + rNorm * geom.rx * Math.cos(index * 2.45);
+                    rawY = geom.cy + rNorm * geom.ry * Math.sin(index * 2.45);
+                    scale = 0.94 + (1 - rNorm) * 0.14;
+                    angle = Math.cos(index * 1.6) * 7;
+                }
+
+                const x = Math.min(geom.maxX, Math.max(geom.minX, rawX));
+                const y = Math.min(geom.maxY, Math.max(geom.minY, rawY));
+
+                return {
+                    x,
+                    y,
+                    scale: Number(scale.toFixed(2)),
+                    angle: Number(angle.toFixed(1)),
+                    stemBaseX: geom.stemBaseX,
+                    stemBaseY: geom.stemBaseY,
+                    shape
+                };
+            }
+
+            function renderActiveFlowersStrip() {
+                const strip = document.getElementById('active-flowers-strip');
+                const entries = Object.entries(state.flowers);
+
+                if (entries.length === 0) {
+                    strip.innerHTML = `<span class="text-xs text-forest/50 italic">No hay flores seleccionadas. Pulsa + en tus favoritas para añadirlas.</span>`;
+                    return;
+                }
+
+                strip.innerHTML = entries.map(([fId, qty]) => {
+                    const f = FLOWERS.find(item => item.id === fId);
+                    if (!f) return '';
+                    const sub = (f.price * qty).toFixed(2);
+                    return `
+                        <div class="inline-flex items-center gap-2 bg-white pl-1.5 pr-2 py-1 rounded-xl border border-forest/10 shadow-2xs flower-enter">
+                            <svg viewBox="-22 -22 44 44" class="w-6 h-6 shrink-0 overflow-visible">
+                                <g>${getFlowerBotanicalSVG(f)}</g>
+                            </svg>
+                            <div class="flex flex-col leading-none">
+                                <span class="text-[11px] font-bold text-forest">${qty}× ${f.name}</span>
+                                <span class="text-[10px] text-sage font-semibold mt-0.5">${sub} €</span>
+                            </div>
+                            <button type="button" data-flower-id="${f.id}" data-flower-delta="-1" title="Quitar 1 ${f.name}" class="ml-0.5 w-5 h-5 rounded-md hover:bg-rose-50 text-forest/45 hover:text-rose-600 flex items-center justify-center text-xs font-bold cursor-pointer">
+                                ×
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderBouquetPreview() {
+                const { shapeObj, paperObj, ribbonObj, flowersCost, effectivePaperCost, total, isSmartPot } = calculateBouquetTotals();
+                const totalStems = getTotalStems();
+                const geom = getShapeGeometry(state.shape);
+
+                // Actualizar textos de resumen y precio
+                document.getElementById('stem-counter-badge').textContent = `${totalStems} ${totalStems === 1 ? 'tallo' : 'tallos'}`;
+                document.getElementById('summary-shape').textContent = shapeObj.name;
+                document.getElementById('summary-shape-price').textContent = `${shapeObj.price.toFixed(2)} €`;
+                document.getElementById('summary-flowers-count').textContent = totalStems;
+                document.getElementById('summary-flowers-price').textContent = `${flowersCost.toFixed(2)} €`;
+                document.getElementById('summary-paper').textContent = isSmartPot ? 'Base Maceta IA' : paperObj.name;
+                document.getElementById('summary-paper-price').textContent = effectivePaperCost === 0 ? 'Gratis' : `${effectivePaperCost.toFixed(2)} €`;
+                document.getElementById('summary-ribbon').textContent = ribbonObj.name;
+                document.getElementById('summary-ribbon-price').textContent = ribbonObj.price === 0 ? 'Gratis' : `${ribbonObj.price.toFixed(2)} €`;
+                document.getElementById('bouquet-total-price').textContent = `${total.toFixed(2)} €`;
+
+                renderActiveFlowersStrip();
+
+                // Capas del SVG principal (viewBox="0 0 400 420")
+                const layerPaperBack = document.getElementById('svg-layer-paper-back');
+                const layerStems = document.getElementById('svg-layer-stems');
+                const layerFlowers = document.getElementById('svg-layer-flowers');
+                const layerPaperFront = document.getElementById('svg-layer-paper-front');
+                const layerRibbon = document.getElementById('svg-layer-ribbon');
+                const layerCard = document.getElementById('svg-layer-card');
+
+                // 1. Papel trasero según el tipo de ramo
+                layerPaperBack.innerHTML = isSmartPot ? '' : geom.backPaper(paperObj.fill, paperObj.stroke);
+
+                // 2. Tallos y cabezas florales renderizadas directamente como <g> en (x, y)
+                const individualFlowers = [];
+                for (const [fId, qty] of Object.entries(state.flowers)) {
+                    const fObj = FLOWERS.find(item => item.id === fId);
+                    if (fObj) {
+                        for (let i = 0; i < qty; i++) {
+                            individualFlowers.push(fObj);
+                        }
+                    }
+                }
+
+                if (individualFlowers.length === 0) {
+                    layerStems.innerHTML = '';
+                    layerFlowers.innerHTML = `
+                        <text x="200" y="172" text-anchor="middle" fill="#4B7F5A" font-size="13" font-weight="700" opacity="0.75">
+                            Añade flores para ver tu ramo aquí
+                        </text>
+                    `;
+                } else {
+                    const positionedFlowers = individualFlowers
+                        .map((flower, idx) => ({
+                            flower,
+                            pos: getFlowerCoordinates(idx, individualFlowers.length, state.shape)
+                        }))
+                        .sort((a, b) => a.pos.y - b.pos.y);
+
+                    let stemsHTML = '';
+                    let flowersHTML = '';
+
+                    positionedFlowers.forEach(({ flower, pos }, idx) => {
+                        const curveOffset = state.shape === 'silvestre'
+                            ? Math.sin(idx * 2.4) * 28
+                            : (pos.x - pos.stemBaseX) * 0.14;
+                        const ctrlX = ((pos.x + pos.stemBaseX) / 2 + curveOffset).toFixed(1);
+                        const ctrlY = ((pos.y + pos.stemBaseY) / 2).toFixed(1);
+                        const leafX = ((pos.x + Number(ctrlX)) / 2).toFixed(1);
+                        const leafY = ((pos.y + Number(ctrlY)) / 2).toFixed(1);
+
+                        // Tallo curvo que nace en la base/maceta y termina en (pos.x, pos.y)
+                        stemsHTML += `
+                            <path d="M ${pos.stemBaseX} ${pos.stemBaseY} Q ${ctrlX} ${ctrlY} ${pos.x.toFixed(1)} ${pos.y.toFixed(1)}" stroke="#245238" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+                            <ellipse cx="${leafX}" cy="${leafY}" rx="7.5" ry="3.6" transform="rotate(${(pos.x < 200 ? -28 : 28)} ${leafX} ${leafY})" fill="#4B7F5A" stroke="#183A27" stroke-width="1.1"/>
+                        `;
+
+                        // Cabeza floral centrada exactamente en la punta del tallo (x, y)
+                        flowersHTML += `
+                            <g transform="translate(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)}) rotate(${pos.angle}) scale(${pos.scale})"
+                               class="flower-enter cursor-pointer bouquet-flower-node"
+                               data-flower-label="${flower.name}"
+                               data-flower-color="${flower.color}">
+                                ${getFlowerBotanicalSVG(flower)}
+                            </g>
+                        `;
+                    });
+
+                    layerStems.innerHTML = stemsHTML;
+                    layerFlowers.innerHTML = flowersHTML;
+                }
+
+                // 3. Papel Frontal o Maceta Inteligente IA
+                layerPaperFront.innerHTML = isSmartPot
+                    ? geom.frontPaper()
+                    : geom.frontPaper(paperObj.fill, paperObj.stroke);
+
+                // 4. Lazo posicionado según el tipo de ramo
+                if (ribbonObj.id === 'sin_lazo') {
+                    layerRibbon.innerHTML = '';
+                } else {
+                    const glowAttr = ribbonObj.id === 'cian_tech' ? 'filter="url(#aiCyanGlow)"' : '';
+                    layerRibbon.innerHTML = `
+                        <g transform="translate(200, ${geom.ribbonY})" ${glowAttr}>
+                            <rect x="-36" y="-6" width="72" height="12" rx="4" fill="${ribbonObj.color}" stroke="#183A27" stroke-width="1.5"/>
+                            <path d="M 0 0 C -28 -22, -42 12, 0 4 Z" fill="${ribbonObj.color}" stroke="#183A27" stroke-width="1.5"/>
+                            <path d="M 0 0 C 28 -22, 42 12, 0 4 Z" fill="${ribbonObj.color}" stroke="#183A27" stroke-width="1.5"/>
+                            <path d="M -4 4 L -22 36 L -12 38 L 0 8 Z" fill="${ribbonObj.color}" stroke="#183A27" stroke-width="1.5"/>
+                            <path d="M 4 4 L 22 36 L 12 38 L 0 8 Z" fill="${ribbonObj.color}" stroke="#183A27" stroke-width="1.5"/>
+                            <rect x="-7" y="-7" width="14" height="14" rx="4" fill="${ribbonObj.color}" stroke="#183A27" stroke-width="1.5"/>
+                        </g>
+                    `;
+                }
+
+                // 5. Etiqueta Tarjeta Dedicatoria
+                const noteText = state.giftCard.trim();
+                if (noteText.length > 0) {
+                    const shortNote = noteText.length > 22 ? noteText.slice(0, 22) + '…' : noteText;
+                    layerCard.innerHTML = `
+                        <g transform="${geom.cardTransform}">
+                            <line x1="-18" y1="8" x2="0" y2="14" stroke="#183A27" stroke-width="1.4"/>
+                            <rect x="0" y="0" width="98" height="34" rx="6" fill="#FFFFFF" stroke="#183A27" stroke-width="1.6"/>
+                            <circle cx="8" cy="17" r="2.2" fill="#16A5C7"/>
+                            <text x="15" y="14" font-size="7" font-weight="bold" fill="#4B7F5A">DEDICATORIA</text>
+                            <text x="15" y="25" font-size="7.5" font-style="italic" fill="#183A27">${escapeHTML(shortNote)}</text>
+                        </g>
+                    `;
+                } else {
+                    layerCard.innerHTML = '';
+                }
+            }
+
+            // --- 7. RECOMENDADOR IA ---
+            function applyAIPreset(presetKey) {
+                const banner = document.getElementById('ai-note-banner');
+                const titleEl = document.getElementById('ai-note-title');
+                const textEl = document.getElementById('ai-note-text');
+
+                if (presetKey === 'amor') {
+                    state.shape = 'redondo';
+                    state.flowers = { rosa: 6, peonia: 3, eucalipto: 2 };
+                    state.paper = 'negro';
+                    state.ribbon = 'terciopelo';
+                    titleEl.textContent = 'IA · Configuración Romántica de Alto Contraste';
+                    textEl.textContent = '6 Rosas Rojas y 3 Peonías Rosas enmarcadas en Negro Mate con lazo de Terciopelo Borgoña.';
+                } else if (presetKey === 'cumpleanos') {
+                    state.shape = 'silvestre';
+                    state.flowers = { girasol: 4, tulipan: 4, margarita: 3, eucalipto: 2 };
+                    state.paper = 'lino';
+                    state.ribbon = 'cian_tech';
+                    titleEl.textContent = 'IA · Configuración Celebración Luminosa';
+                    textEl.textContent = 'Combinación silvestre de Girasoles, Tulipanes Coral y Margaritas Blancas que irradia vitalidad.';
+                } else if (presetKey === 'calma') {
+                    state.shape = 'cascada';
+                    state.flowers = { lavanda: 5, eucalipto: 4, margarita: 3 };
+                    state.paper = 'salvia';
+                    state.ribbon = 'yute';
+                    titleEl.textContent = 'IA · Configuración Aromaterapia & Calma';
+                    textEl.textContent = 'Lavanda aromática y Eucalipto fresco en caída cascada sobre papel Verde Salvia.';
+                } else if (presetKey === 'hogar') {
+                    state.shape = 'maceta_ia';
+                    state.flowers = { orquidea_ia: 3, tulipan: 3, eucalipto: 3 };
+                    state.paper = 'translucido_ia';
+                    state.ribbon = 'cian_tech';
+                    titleEl.textContent = 'IA · Ecosistema Autónomo Floria-IA';
+                    textEl.textContent = 'Orquídeas Azules IA integradas en nuestra Maceta Inteligente con sensores de riego autónomo.';
+                }
+
+                banner.classList.remove('hidden');
+                renderAllControls();
+                renderBouquetPreview();
+                showToast('Sugerencia IA aplicada al ramo', 'ai');
+            }
+
+            // --- 8. CATÁLOGO DE MACETAS CON IA ---
+            function renderSmartPotsCatalog() {
+                const container = document.getElementById('smart-pots-container');
+                container.innerHTML = SMART_POTS.map(pot => `
+                    <div class="bg-ivory rounded-3xl p-6 border border-forest/10 hover:border-cyanai/50 transition-all shadow-soft flex flex-col justify-between group">
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-cyanai-light text-forest">
+                                    ${pot.badge}
+                                </span>
+                                <span class="text-xl font-bold text-forest">${pot.price.toFixed(2)} €</span>
+                            </div>
+
+                            <div class="h-40 bg-white rounded-2xl border border-forest/5 mb-5 flex items-center justify-center p-4">
+                                <svg viewBox="0 0 120 120" class="w-28 h-28 group-hover:scale-105 transition-transform" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M60 45 C60 28, 42 18, 32 22 C34 34, 48 43, 60 45 Z" fill="#4B7F5A" stroke="#183A27" stroke-width="2.5"/>
+                                    <path d="M60 40 C60 22, 78 12, 88 16 C86 30, 72 38, 60 40 Z" fill="#8BB396" stroke="#183A27" stroke-width="2.5"/>
+                                    <path d="M60 25 L60 55" stroke="#183A27" stroke-width="3" stroke-linecap="round"/>
+                                    <rect x="34" y="55" width="52" height="10" rx="3" fill="#FFFFFF" stroke="#183A27" stroke-width="3"/>
+                                    <path d="M39 65 L44 102 C44.5 105 47 107 50 107 H70 C73 107 75.5 105 76 102 L81 65 Z" fill="#FFFFFF" stroke="#183A27" stroke-width="3"/>
+                                    <path d="M54 65 V82 L47 89" stroke="#183A27" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                    <circle cx="46" cy="91" r="3" fill="#FFFFFF" stroke="#183A27" stroke-width="2"/>
+                                    <path d="M66 107 V88 L73 81" stroke="#16A5C7" stroke-width="3" fill="none" stroke-linecap="round" class="ai-pulse"/>
+                                    <circle cx="74" cy="79" r="3.5" fill="#16A5C7"/>
+                                </svg>
+                            </div>
+
+                            <h3 class="text-xl font-bold text-forest mb-2">${pot.name}</h3>
+                            <p class="text-xs text-forest/70 leading-relaxed mb-4">${pot.desc}</p>
+
+                            <ul class="space-y-1.5 mb-6">
+                                ${pot.specs.map(spec => `
+                                    <li class="flex items-center gap-2 text-xs font-medium text-forest/85">
+                                        <i data-lucide="check" class="w-3.5 h-3.5 text-cyanai shrink-0"></i>
+                                        <span>${spec}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+
+                        <button type="button" data-add-pot="${pot.id}" class="w-full py-3 px-4 rounded-2xl bg-forest hover:bg-forest-light text-white font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="plus-circle" class="w-4 h-4 text-cyanai"></i>
+                            <span>Añadir al Carrito</span>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            // --- 9. CARRITO DE COMPRAS & DRAWER ---
+            function toggleCartDrawer(open) {
+                const backdrop = document.getElementById('cart-backdrop');
+                const drawer = document.getElementById('cart-drawer');
+                if (open) {
+                    backdrop.classList.remove('hidden');
+                    requestAnimationFrame(() => drawer.classList.remove('translate-x-full'));
+                } else {
+                    drawer.classList.add('translate-x-full');
+                    setTimeout(() => backdrop.classList.add('hidden'), 300);
+                }
+            }
+
+            function addBouquetToCart() {
+                if (getTotalStems() === 0) {
+                    showToast('Añade al menos una flor antes de guardar tu ramo.', 'error');
+                    return;
+                }
+
+                const { shapeObj, paperObj, ribbonObj, total, isSmartPot } = calculateBouquetTotals();
+                const flowersSummary = Object.entries(state.flowers).map(([fId, qty]) => {
+                    const f = FLOWERS.find(item => item.id === fId);
+                    return `${qty}× ${f ? f.name : fId}`;
+                }).join(', ');
+
+                state.cart.push({
+                    uid: 'bouquet-' + Date.now(),
+                    type: 'bouquet',
+                    name: `Ramo Personalizado (${shapeObj.name})`,
+                    unitPrice: total,
+                    qty: 1,
+                    meta: {
+                        flowers: flowersSummary,
+                        paper: isSmartPot ? 'Base Maceta IA' : paperObj.name,
+                        ribbon: ribbonObj.name,
+                        note: state.giftCard.trim()
+                    }
+                });
+
+                renderCart();
+                toggleCartDrawer(true);
+                showToast('¡Ramo personalizado añadido a tu cesta!', 'success');
+            }
+
+            function addSmartPotToCart(potId) {
+                const pot = SMART_POTS.find(p => p.id === potId);
+                if (!pot) return;
+
+                const existing = state.cart.find(item => item.type === 'pot' && item.potId === potId);
+                if (existing) {
+                    existing.qty += 1;
+                } else {
+                    state.cart.push({
+                        uid: 'pot-' + potId,
+                        potId: pot.id,
+                        type: 'pot',
+                        name: pot.name,
+                        unitPrice: pot.price,
+                        qty: 1,
+                        meta: { badge: pot.badge }
+                    });
+                }
+
+                renderCart();
+                toggleCartDrawer(true);
+                showToast(`${pot.name} añadida al carrito`, 'success');
+            }
+
+            function renderCart() {
+                const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+                document.getElementById('cart-badge').textContent = totalItems;
+                document.getElementById('drawer-items-badge').textContent = totalItems;
+
+                const listEl = document.getElementById('cart-items-list');
+                const footerEl = document.getElementById('cart-summary-footer');
+
+                if (state.cart.length === 0) {
+                    footerEl.classList.add('hidden');
+                    listEl.innerHTML = `
+                        <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                            <div class="w-16 h-16 rounded-full bg-sage-light flex items-center justify-center text-sage mb-4">
+                                <i data-lucide="shopping-bag" class="w-8 h-8"></i>
+                            </div>
+                            <h4 class="font-bold text-forest text-base mb-1">Tu cesta está vacía</h4>
+                            <p class="text-xs text-forest/65 max-w-xs mb-5">Personaliza un ramo único o añade una maceta inteligente con IA.</p>
+                            <button type="button" id="empty-cart-cta" class="px-5 py-2.5 rounded-full bg-forest text-white text-xs font-bold hover:bg-forest-light transition cursor-pointer">
+                                Diseñar mi ramo
+                            </button>
+                        </div>
+                    `;
+                    updateShippingBar(0);
+                    lucide.createIcons();
+                    return;
+                }
+
+                footerEl.classList.remove('hidden');
+                listEl.innerHTML = state.cart.map(item => `
+                    <div class="p-4 rounded-2xl bg-ivory border border-forest/10 space-y-2.5">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <h5 class="font-bold text-sm text-forest">${escapeHTML(item.name)}</h5>
+                                <span class="text-xs font-semibold text-sage">${item.unitPrice.toFixed(2)} € / ud.</span>
+                            </div>
+                            <button type="button" data-remove-cart="${item.uid}" class="text-forest/40 hover:text-rose-600 p-1 cursor-pointer" title="Eliminar artículo">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        ${item.type === 'bouquet' ? `
+                            <div class="text-[11px] text-forest/80 bg-white p-2.5 rounded-xl border border-forest/5 space-y-1">
+                                <p><strong class="text-forest">Flores:</strong> ${escapeHTML(item.meta.flowers)}</p>
+                                <p><strong class="text-forest">Acabado:</strong> ${escapeHTML(item.meta.paper)} · ${escapeHTML(item.meta.ribbon)}</p>
+                                ${item.meta.note ? `<p class="italic text-sage">"${escapeHTML(item.meta.note)}"</p>` : ''}
+                            </div>
+                        ` : `
+                            <div class="text-[11px] text-cyanai-dark font-semibold">Hardware Floria-IA · ${escapeHTML(item.meta.badge)}</div>
+                        `}
+
+                        <div class="flex justify-between items-center pt-1">
+                            <div class="flex items-center gap-2 bg-white rounded-xl border border-forest/10 p-1">
+                                <button type="button" data-cart-uid="${item.uid}" data-cart-delta="-1" class="w-6 h-6 rounded-lg hover:bg-ivory text-forest font-bold text-xs cursor-pointer">-</button>
+                                <span class="w-5 text-center text-xs font-bold text-forest">${item.qty}</span>
+                                <button type="button" data-cart-uid="${item.uid}" data-cart-delta="1" class="w-6 h-6 rounded-lg bg-forest text-white font-bold text-xs cursor-pointer">+</button>
+                            </div>
+                            <span class="font-bold text-sm text-forest">${(item.unitPrice * item.qty).toFixed(2)} €</span>
+                        </div>
+                    </div>
+                `).join('');
+
+                const subtotal = state.cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+                const discount = state.discountActive ? subtotal * 0.10 : 0;
+                const afterDiscount = subtotal - discount;
+                const shipping = afterDiscount >= 60 ? 0 : 4.95;
+                const grandTotal = afterDiscount + shipping;
+
+                document.getElementById('cart-subtotal-val').textContent = `${subtotal.toFixed(2)} €`;
+                const discountLine = document.getElementById('cart-discount-line');
+                if (state.discountActive) {
+                    discountLine.classList.remove('hidden');
+                    document.getElementById('cart-discount-val').textContent = `-${discount.toFixed(2)} €`;
+                } else {
+                    discountLine.classList.add('hidden');
+                }
+                document.getElementById('cart-shipping-val').textContent = shipping === 0 ? 'GRATIS' : `${shipping.toFixed(2)} €`;
+                document.getElementById('cart-total-val').textContent = `${grandTotal.toFixed(2)} €`;
+                document.getElementById('checkout-modal-total').textContent = `${grandTotal.toFixed(2)} €`;
+
+                updateShippingBar(afterDiscount);
+                lucide.createIcons();
+            }
+
+            function updateShippingBar(amount) {
+                const threshold = 60;
+                const pct = Math.min(100, (amount / threshold) * 100);
+                document.getElementById('shipping-progress-bar').style.width = `${pct}%`;
+                const textEl = document.getElementById('shipping-progress-text');
+                if (amount >= threshold) {
+                    textEl.innerHTML = '🎉 ¡Tienes <span class="font-bold text-sage">Envío Climatizado GRATIS</span>!';
+                } else {
+                    textEl.innerHTML = `¡Añade <span class="font-bold">${(threshold - amount).toFixed(2)} €</span> más para envío gratuito!`;
+                }
+            }
+
+            // --- 10. DELEGACIÓN DE EVENTOS GLOBAL Y LIMPIA ---
+            document.addEventListener('click', (e) => {
+                // Seleccionar forma
+                const shapeBtn = e.target.closest('[data-select-shape]');
+                if (shapeBtn) {
+                    state.shape = shapeBtn.getAttribute('data-select-shape');
+                    renderAllControls();
+                    renderBouquetPreview();
+                    return;
+                }
+
+                // Ajustar cantidad de flores (+ / - / quitar)
+                const flowerBtn = e.target.closest('[data-flower-id]');
+                if (flowerBtn) {
+                    const fId = flowerBtn.getAttribute('data-flower-id');
+                    const delta = parseInt(flowerBtn.getAttribute('data-flower-delta'), 10);
+                    if (delta > 0 && getTotalStems() >= 24) {
+                        showToast('Máximo 24 tallos por ramo.', 'error');
+                        return;
+                    }
+                    const next = Math.max(0, (state.flowers[fId] || 0) + delta);
+                    if (next === 0) {
+                        delete state.flowers[fId];
+                    } else {
+                        state.flowers[fId] = next;
+                    }
+                    renderAllControls();
+                    renderBouquetPreview();
+                    return;
+                }
+
+                // Seleccionar papel
+                const paperBtn = e.target.closest('[data-select-paper]');
+                if (paperBtn) {
+                    state.paper = paperBtn.getAttribute('data-select-paper');
+                    renderAllControls();
+                    renderBouquetPreview();
+                    return;
+                }
+
+                // Seleccionar lazo
+                const ribbonBtn = e.target.closest('[data-select-ribbon]');
+                if (ribbonBtn) {
+                    state.ribbon = ribbonBtn.getAttribute('data-select-ribbon');
+                    renderAllControls();
+                    renderBouquetPreview();
+                    return;
+                }
+
+                // Presets IA
+                const presetBtn = e.target.closest('[data-preset]');
+                if (presetBtn) {
+                    applyAIPreset(presetBtn.getAttribute('data-preset'));
+                    return;
+                }
+
+                // Añadir Maceta Inteligente
+                const potBtn = e.target.closest('[data-add-pot]');
+                if (potBtn) {
+                    addSmartPotToCart(potBtn.getAttribute('data-add-pot'));
+                    return;
+                }
+
+                // Controles de cantidad en carrito
+                const cartQtyBtn = e.target.closest('[data-cart-uid]');
+                if (cartQtyBtn) {
+                    const uid = cartQtyBtn.getAttribute('data-cart-uid');
+                    const delta = parseInt(cartQtyBtn.getAttribute('data-cart-delta'), 10);
+                    const idx = state.cart.findIndex(i => i.uid === uid);
+                    if (idx !== -1) {
+                        state.cart[idx].qty += delta;
+                        if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+                        renderCart();
+                    }
+                    return;
+                }
+
+                // Eliminar artículo del carrito
+                const removeCartBtn = e.target.closest('[data-remove-cart]');
+                if (removeCartBtn) {
+                    const uid = removeCartBtn.getAttribute('data-remove-cart');
+                    state.cart = state.cart.filter(i => i.uid !== uid);
+                    renderCart();
+                    return;
+                }
+
+                if (e.target.closest('#empty-cart-cta')) {
+                    toggleCartDrawer(false);
+                }
+            });
+
+            // Tooltip interactivo sobre las flores del lienzo SVG
+            const svgStage = document.getElementById('svg-stage');
+            const tooltip = document.getElementById('flower-tooltip');
+            const tooltipDot = document.getElementById('flower-tooltip-dot');
+            const tooltipName = document.getElementById('flower-tooltip-name');
+
+            svgStage.addEventListener('pointermove', (e) => {
+                const flowerNode = e.target.closest('.bouquet-flower-node');
+                if (!flowerNode) {
+                    tooltip.classList.add('hidden');
+                    return;
+                }
+                const rect = svgStage.getBoundingClientRect();
+                tooltipDot.style.backgroundColor = flowerNode.getAttribute('data-flower-color') || '#16A5C7';
+                tooltipName.textContent = flowerNode.getAttribute('data-flower-label') || 'Flor';
+                tooltip.classList.remove('hidden');
+
+                const x = Math.min(rect.width - 135, Math.max(10, e.clientX - rect.left + 12));
+                const y = Math.max(10, e.clientY - rect.top - 34);
+                tooltip.style.left = `${x}px`;
+                tooltip.style.top = `${y}px`;
+            });
+
+            svgStage.addEventListener('pointerleave', () => {
+                tooltip.classList.add('hidden');
+            });
+
+            // Listeners directos de botones fijos
+            document.getElementById('clear-flowers-btn').addEventListener('click', () => {
+                state.flowers = {};
+                renderAllControls();
+                renderBouquetPreview();
+            });
+            document.getElementById('reset-bouquet-btn').addEventListener('click', (e) => {
+                if (!e.isTrusted) return;
+                state.shape = 'clasico';
+                state.flowers = { rosa: 3, eucalipto: 2, tulipan: 2 };
+                state.paper = 'kraft';
+                state.ribbon = 'raso_verde';
+                state.giftCard = '';
+                document.getElementById('gift-card-input').value = '';
+                document.getElementById('gift-card-chars').textContent = '0';
+                document.getElementById('ai-note-banner').classList.add('hidden');
+                renderAllControls();
+                renderBouquetPreview();
+                showToast('Ramo restablecido a valores iniciales', 'info');
+            });
+
+            document.getElementById('gift-card-input').addEventListener('input', (e) => {
+                state.giftCard = e.target.value;
+                document.getElementById('gift-card-chars').textContent = e.target.value.length;
+                renderBouquetPreview();
+            });
+
+            document.getElementById('close-ai-banner').addEventListener('click', () => {
+                document.getElementById('ai-note-banner').classList.add('hidden');
+            });
+
+            document.getElementById('add-bouquet-cart-btn').addEventListener('click', addBouquetToCart);
+            document.getElementById('open-cart-btn').addEventListener('click', () => toggleCartDrawer(true));
+            document.getElementById('close-cart-btn').addEventListener('click', () => toggleCartDrawer(false));
+            document.getElementById('cart-backdrop').addEventListener('click', () => toggleCartDrawer(false));
+
+            document.getElementById('apply-promo-btn').addEventListener('click', () => {
+                const val = document.getElementById('promo-code-input').value.trim().toUpperCase();
+                const msgEl = document.getElementById('promo-message');
+                msgEl.classList.remove('hidden');
+                if (val === 'FLORIA10') {
+                    state.discountActive = true;
+                    msgEl.textContent = '✓ Código FLORIA10 aplicado (10% de descuento).';
+                    msgEl.className = 'text-[11px] mt-1 text-sage font-bold';
+                } else {
+                    state.discountActive = false;
+                    msgEl.textContent = 'Código no válido. Usa FLORIA10.';
+                    msgEl.className = 'text-[11px] mt-1 text-rose-600 font-semibold';
+                }
+                renderCart();
+            });
+
+            // Modal Checkout
+            document.getElementById('proceed-checkout-btn').addEventListener('click', () => {
+                toggleCartDrawer(false);
+                document.getElementById('checkout-form-container').classList.remove('hidden');
+                document.getElementById('checkout-success-container').classList.add('hidden');
+                document.getElementById('checkout-modal').classList.remove('hidden');
+            });
+
+            document.getElementById('close-checkout-btn').addEventListener('click', () => {
+                document.getElementById('checkout-modal').classList.add('hidden');
+            });
+
+            document.getElementById('finish-checkout-btn').addEventListener('click', () => {
+                document.getElementById('checkout-modal').classList.add('hidden');
+            });
+
+            document.getElementById('checkout-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                document.getElementById('order-ref-code').textContent = '#FLR-' + Math.floor(1000 + Math.random() * 9000);
+                document.getElementById('checkout-form-container').classList.add('hidden');
+                document.getElementById('checkout-success-container').classList.remove('hidden');
+                state.cart = [];
+                state.discountActive = false;
+                renderCart();
+            });
+
+            // --- 11. ARRANQUE INICIAL ---
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const dateStr = tomorrow.toISOString().split('T')[0];
+            const dateInput = document.getElementById('checkout-date-input');
+            if (dateInput) {
+                dateInput.min = dateStr;
+                dateInput.value = dateStr;
+            }
+
+            renderAllControls();
+            renderSmartPotsCatalog();
+            renderBouquetPreview();
+            renderCart();
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        })();
+    </script>
+</body>
+</html>
